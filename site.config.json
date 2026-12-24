@@ -1,5 +1,6 @@
 {
-  "siteName": "Ameenu Jaafar — Portfolio",
+  "siteName": "Ameenu Jaafar (Humble-writer) — Portfolio",
+  "siteTitle": "Ameenu Jaafar (Humble-writer) — Full-Stack Software Developer | Cybersecurity & Blockchain Specialist",
   "siteUrl": "https://ameenujaafar.vercel.app",
   "fallbackSiteUrl": "https://humblewriter.vercel.app",
   "vercelProjectName": "ameenujaafar",
@@ -8,6 +9,8 @@
     "name": "Ameenu Jaafar",
     "firstName": "Ameenu",
     "lastName": "Jaafar",
+    "penName": "Humble-writer",
+    "displayName": "Ameenu Jaafar (Humble-writer)",
     "headline": "Full-Stack Software Developer | Cybersecurity & Blockchain Specialist",
     "location": "Kano, Nigeria",
     "email": "ameenujaafar432@gmail.com",
@@ -16,11 +19,13 @@
     "githubUrl": "https://github.com/humblewriter01",
     "twitterHandle": "@ameenu_jaafar",
     "twitterUrl": "https://x.com/ameenu_jaafar",
+    "facebookUrl": "https://www.facebook.com/ameenu.jaafar.1",
     "companyName": "Hausa Cybertech",
     "companyUrl": "https://hausacybertech.vercel.app/",
     "languages": ["English (Fluent)", "Hausa (Native)"]
   },
-  "themeColorDark": "#09090b",
-  "themeColorLight": "#fafafa",
-  "accentColor": "#10b981"
+  "themeColorDark": "#070b11",
+  "themeColorLight": "#f8fafc",
+  "accentColor": "#10b981",
+  "secondaryAccentColor": "#22d3ee"
 }

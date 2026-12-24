@@ -18,11 +18,10 @@ function applyTheme(theme) {
 
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', isDark ? '#09090b' : '#fafafa');
+    themeColorMeta.setAttribute('content', isDark ? '#070b11' : '#f8fafc');
   }
 
-  const toggleBtns = document.querySelectorAll('[data-theme-toggle]');
-  toggleBtns.forEach((btn) => {
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(!isDark));
     btn.setAttribute(
       'aria-label',
@@ -138,6 +137,191 @@ function initScrollSpy() {
   sections.forEach((section) => observer.observe(section));
 }
 
+function initScrollReveal() {
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  const revealEls = document.querySelectorAll('.reveal');
+  if (!revealEls.length) return;
+
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    revealEls.forEach((el) => el.classList.add('is-revealed'));
+    return;
+  }
+
+  document.documentElement.classList.add('js-reveal-ready');
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    {
+      rootMargin: '0px 0px -6% 0px',
+      threshold: 0.08,
+    }
+  );
+
+  revealEls.forEach((el) => observer.observe(el));
+}
+
+function initProjectShowcase() {
+  const showcase = document.getElementById('project-showcase');
+  if (!showcase) return;
+
+  const slides = Array.from(showcase.querySelectorAll('[data-carousel-slide]'));
+  const prevBtn = showcase.querySelector('[data-carousel-prev]');
+  const nextBtn = showcase.querySelector('[data-carousel-next]');
+  const dots = Array.from(showcase.querySelectorAll('[data-carousel-dot]'));
+  const tabs = Array.from(showcase.querySelectorAll('[data-carousel-tab]'));
+  const currentCounter = showcase.querySelector('[data-carousel-current]');
+  const statusEl = document.getElementById('showcase-status');
+  const viewport = showcase.querySelector('[data-carousel-viewport]');
+
+  if (!slides.length) return;
+
+  let activeIndex = 0;
+  showcase.classList.add('is-carousel-ready');
+
+  const pad = (num) => String(num).padStart(2, '0');
+
+  const goToSlide = (nextIndex, announce = true) => {
+    const total = slides.length;
+    const normalized = ((nextIndex % total) + total) % total;
+    activeIndex = normalized;
+
+    slides.forEach((slide, idx) => {
+      const isActive = idx === activeIndex;
+      slide.classList.toggle('is-active', isActive);
+      slide.setAttribute('aria-hidden', String(!isActive));
+      slide.querySelectorAll('a, button').forEach((interactiveEl) => {
+        if (isActive) {
+          interactiveEl.removeAttribute('tabindex');
+        } else {
+          interactiveEl.setAttribute('tabindex', '-1');
+        }
+      });
+    });
+
+    dots.forEach((dot, idx) => {
+      const isActive = idx === activeIndex;
+      dot.classList.toggle('is-active', isActive);
+      dot.setAttribute('aria-current', String(isActive));
+    });
+
+    tabs.forEach((tab, idx) => {
+      const isActive = idx === activeIndex;
+      tab.classList.toggle('is-active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+
+    if (currentCounter) {
+      currentCounter.textContent = pad(activeIndex + 1);
+    }
+
+    if (announce && statusEl) {
+      const activeSlide = slides[activeIndex];
+      const title =
+        activeSlide.getAttribute('data-project-name') || `Project ${activeIndex + 1}`;
+      statusEl.textContent = `Slide ${activeIndex + 1} of ${total}: ${title}`;
+    }
+  };
+
+  // Initialize first slide
+  goToSlide(0, false);
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => goToSlide(activeIndex - 1));
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => goToSlide(activeIndex + 1));
+  }
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      const idx = Number(dot.getAttribute('data-carousel-dot'));
+      if (!Number.isNaN(idx)) goToSlide(idx);
+    });
+  });
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const idx = Number(tab.getAttribute('data-carousel-tab'));
+      if (!Number.isNaN(idx)) goToSlide(idx);
+    });
+  });
+
+  // Keyboard navigation within showcase
+  showcase.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      goToSlide(activeIndex - 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      goToSlide(activeIndex + 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      goToSlide(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      goToSlide(slides.length - 1);
+    }
+  });
+
+  // Mobile swipe support without hijacking vertical page scroll
+  if (viewport) {
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    viewport.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 1) return;
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+        tracking = true;
+      },
+      { passive: true }
+    );
+
+    viewport.addEventListener(
+      'touchend',
+      (event) => {
+        if (!tracking || !event.changedTouches.length) return;
+        tracking = false;
+        const deltaX = event.changedTouches[0].clientX - startX;
+        const deltaY = event.changedTouches[0].clientY - startY;
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+          if (deltaX < 0) {
+            goToSlide(activeIndex + 1);
+          } else {
+            goToSlide(activeIndex - 1);
+          }
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  // Allow "View in Showcase" buttons on project cards to jump directly to that slide
+  document.querySelectorAll('[data-showcase-jump]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      const idx = Number(trigger.getAttribute('data-showcase-jump'));
+      if (!Number.isNaN(idx)) {
+        goToSlide(idx);
+        showcase.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showcase.focus({ preventScroll: true });
+      }
+    });
+  });
+}
+
 function initProjectFilter() {
   const filterButtons = document.querySelectorAll('[data-project-filter]');
   const projectCards = document.querySelectorAll('[data-project-category]');
@@ -204,7 +388,7 @@ function initCopyEmail() {
 
       const label = copyBtn.querySelector('[data-copy-label]');
       if (label) label.textContent = 'Copied!';
-      copyBtn.classList.add('border-accent-soft', 'text-accent');
+      copyBtn.classList.add('border-accent-border', 'text-accent');
       if (feedbackEl) {
         feedbackEl.textContent = `Email ${email} copied to clipboard.`;
       }
@@ -212,7 +396,7 @@ function initCopyEmail() {
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
         if (label) label.textContent = 'Copy email';
-        copyBtn.classList.remove('border-accent-soft', 'text-accent');
+        copyBtn.classList.remove('border-accent-border', 'text-accent');
         if (feedbackEl) feedbackEl.textContent = '';
       }, 2200);
     } catch {
@@ -233,6 +417,8 @@ function initYear() {
 initTheme();
 initMobileNav();
 initScrollSpy();
+initScrollReveal();
+initProjectShowcase();
 initProjectFilter();
 initCopyEmail();
 initYear();
