@@ -1,0 +1,30 @@
+{
+  "name": "ameenujaafar-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal portfolio website of Ameenu Jaafar — Full-Stack Software Developer, Cybersecurity & Blockchain Specialist.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/sync-seo.mjs && vite build",
+    "preview": "vite preview",
+    "sync:seo": "node scripts/sync-seo.mjs"
+  },
+  "keywords": [
+    "portfolio",
+    "full-stack",
+    "cybersecurity",
+    "blockchain",
+    "tailwindcss",
+    "vite"
+  ],
+  "author": "Ameenu Jaafar",
+  "license": "MIT",
+  "devDependencies": {
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/geist-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
+  }
+}
