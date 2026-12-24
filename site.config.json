@@ -1,0 +1,26 @@
+{
+  "siteName": "Ameenu Jaafar — Portfolio",
+  "siteUrl": "https://ameenujaafar.vercel.app",
+  "fallbackSiteUrl": "https://humblewriter.vercel.app",
+  "vercelProjectName": "ameenujaafar",
+  "githubRepo": "humblewriter01/portfolio",
+  "person": {
+    "name": "Ameenu Jaafar",
+    "firstName": "Ameenu",
+    "lastName": "Jaafar",
+    "headline": "Full-Stack Software Developer | Cybersecurity & Blockchain Specialist",
+    "location": "Kano, Nigeria",
+    "email": "ameenujaafar432@gmail.com",
+    "phone": "+234 806 371 2192",
+    "whatsappUrl": "https://wa.me/2348063712192",
+    "githubUrl": "https://github.com/humblewriter01",
+    "twitterHandle": "@ameenu_jaafar",
+    "twitterUrl": "https://x.com/ameenu_jaafar",
+    "companyName": "Hausa Cybertech",
+    "companyUrl": "https://hausacybertech.vercel.app/",
+    "languages": ["English (Fluent)", "Hausa (Native)"]
+  },
+  "themeColorDark": "#09090b",
+  "themeColorLight": "#fafafa",
+  "accentColor": "#10b981"
+}
