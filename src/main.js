@@ -1,54 +1,128 @@
 const THEME_STORAGE_KEY = 'aj-portfolio-theme';
+const VALID_THEMES = new Set(['light', 'dark', 'system']);
+const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-function getPreferredTheme() {
+function getStoredPreference() {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    // Storage unavailable; fall back to dark default
+    // Storage unavailable; fall back to system preference
   }
-  return 'dark';
+  return 'system';
 }
 
-function applyTheme(theme) {
+function resolveTheme(preference) {
+  if (preference === 'light' || preference === 'dark') return preference;
+  return darkMediaQuery.matches ? 'dark' : 'light';
+}
+
+function applyTheme(preference) {
+  const normalized = VALID_THEMES.has(preference) ? preference : 'system';
+  const resolved = resolveTheme(normalized);
+  const isDark = resolved === 'dark';
+
   const root = document.documentElement;
-  const isDark = theme === 'dark';
   root.classList.toggle('dark', isDark);
   root.classList.toggle('light', !isDark);
+  root.setAttribute('data-theme-preference', normalized);
+  root.setAttribute('data-theme', resolved);
 
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', isDark ? '#070b11' : '#f8fafc');
+    themeColorMeta.setAttribute('content', isDark ? '#070b11' : '#f5f7fb');
   }
 
-  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(!isDark));
-    btn.setAttribute(
-      'aria-label',
-      isDark ? 'Switch to light mode' : 'Switch to dark mode'
-    );
-    const labelEl = btn.querySelector('[data-theme-label]');
-    if (labelEl) {
-      labelEl.textContent = isDark ? 'Light mode' : 'Dark mode';
+  document.querySelectorAll('[data-theme-option]').forEach((btn) => {
+    const option = btn.getAttribute('data-theme-option');
+    const selected = option === normalized;
+    btn.setAttribute('aria-pressed', String(selected));
+    btn.setAttribute('data-active', String(selected));
+
+    if (option === 'light') {
+      btn.setAttribute('aria-label', 'Use light theme');
+      btn.setAttribute('title', 'Light theme');
+    } else if (option === 'system') {
+      btn.setAttribute(
+        'aria-label',
+        `Use system theme (currently ${resolved})`
+      );
+      btn.setAttribute('title', `System theme (currently ${resolved})`);
+    } else if (option === 'dark') {
+      btn.setAttribute('aria-label', 'Use dark theme');
+      btn.setAttribute('title', 'Dark theme');
     }
   });
 }
 
-function initTheme() {
-  applyTheme(getPreferredTheme());
+function setThemePreference(preference) {
+  const normalized = VALID_THEMES.has(preference) ? preference : 'system';
+  try {
+    if (normalized === 'system') {
+      // Clear manual override so System preference remains the default
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } else {
+      localStorage.setItem(THEME_STORAGE_KEY, normalized);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  applyTheme(normalized);
+}
 
-  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+function initTheme() {
+  applyTheme(getStoredPreference());
+
+  const themeGroup = document.querySelector('[data-theme-group]');
+  const themeButtons = Array.from(document.querySelectorAll('[data-theme-option]'));
+
+  themeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const nextTheme = document.documentElement.classList.contains('dark')
-        ? 'light'
-        : 'dark';
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-      } catch {
-        // Ignore storage errors
-      }
-      applyTheme(nextTheme);
+      const option = btn.getAttribute('data-theme-option');
+      if (option) setThemePreference(option);
     });
+  });
+
+  if (themeGroup && themeButtons.length) {
+    themeGroup.addEventListener('keydown', (event) => {
+      const currentIndex = themeButtons.indexOf(document.activeElement);
+      if (currentIndex === -1) return;
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        const nextBtn = themeButtons[(currentIndex + 1) % themeButtons.length];
+        nextBtn.focus();
+        const opt = nextBtn.getAttribute('data-theme-option');
+        if (opt) setThemePreference(opt);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const prevBtn =
+          themeButtons[(currentIndex - 1 + themeButtons.length) % themeButtons.length];
+        prevBtn.focus();
+        const opt = prevBtn.getAttribute('data-theme-option');
+        if (opt) setThemePreference(opt);
+      }
+    });
+  }
+
+  // Live OS appearance sync when in System mode
+  const handleSystemThemeChange = () => {
+    if (getStoredPreference() === 'system') {
+      applyTheme('system');
+    }
+  };
+
+  if (typeof darkMediaQuery.addEventListener === 'function') {
+    darkMediaQuery.addEventListener('change', handleSystemThemeChange);
+  } else if (typeof darkMediaQuery.addListener === 'function') {
+    darkMediaQuery.addListener(handleSystemThemeChange);
+  }
+
+  // Keep theme synced across browser tabs
+  window.addEventListener('storage', (event) => {
+    if (event.key === THEME_STORAGE_KEY || event.key === null) {
+      applyTheme(getStoredPreference());
+    }
   });
 }
 
