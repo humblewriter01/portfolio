@@ -4,7 +4,7 @@ Single-page personal portfolio website for **Ameenu Jaafar (Humble-writer)** —
 
 ## Features
 
-- **Design & Theming**: Dark mode default (`#070b11` deep slate/charcoal) with an optional light/dark toggle (zero flash), self-hosted Geist Sans & Geist Mono fonts, refined emerald & cyan accents, and subtle scroll-reveal animations respecting `prefers-reduced-motion`.
+- **Design & Theming**: Follows **System OS appearance by default** (`prefers-color-scheme`) with a zero-flash inline `<head>` initializer, a 3-state **Light / System / Dark** header switcher with live OS change tracking (`matchMedia`), high-contrast emerald & cyan styling across light and dark modes, self-hosted Geist Sans & Geist Mono fonts, and subtle scroll-reveal animations respecting `prefers-reduced-motion`.
 - **Interactive Project Showcase**: Accessible visual carousel with prev/next arrows, dot indicators, quick-jump project tabs, keyboard navigation (`←`, `→`, `Home`, `End`), and mobile swipe support without hijacking vertical scrolling.
 - **Project Cards & Media**: Framed browser mockup previews for all 5 featured projects, optimized WebP assets (`1200×675`) with explicit `width`/`height`, `alt` text, and lazy loading below the fold.
 - **Contact & Profiles**: Direct email + clipboard copy button, WhatsApp (`+234 806 371 2192`), GitHub, X (`@ameenu_jaafar`), Facebook (`ameenu.jaafar.1`), and Hausa Cybertech links.
